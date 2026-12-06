@@ -43,6 +43,12 @@ export const siteSettingsQuery = `*[_type == "siteSettings"][0]{
   footerTaglines,
   contactLinks,
   typeformId,
+  "backgroundTexture": backgroundTexture{
+    "url": image.asset->url,
+    "width": image.asset->metadata.dimensions.width,
+    scale,
+    opacity,
+  },
 }`
 
 export const privacyPolicyQuery = `*[_type == "privacyPolicy"][0]{
@@ -84,8 +90,8 @@ export const aboutPageQuery = `*[_type == "aboutPage"][0]{
     label,
     paragraphs,
     content[]{
-      _type, _key, text, title, style, listType, items, buttonLabel, buttonHref,
-      body[]{ _type, _key, text, listType, items },
+      _type, _key, text, title, style, listType, items, buttonLabel, buttonHref, alt, "image": asset->url,
+      body[]{ _type, _key, text, listType, items, alt, "image": asset->url },
     },
     buttonLabel,
     buttonHref,
@@ -144,6 +150,12 @@ export const articleBySlugQuery = `*[_type == "article" && slug.current == $slug
   author,
   "authorIcon": authorIcon.asset->url,
   excerpt,
+  metaTitle,
+  metaDescription,
+  content[]{
+    _type, _key, text, title, style, listType, items, buttonLabel, buttonHref, alt, "image": asset->url,
+    body[]{ _type, _key, text, listType, items, alt, "image": asset->url },
+  },
   storyRatio,
   ${ARTICLE_STORY_SECTIONS}
 }`
@@ -159,8 +171,8 @@ export const servicesQuery = `*[_type == "service"] | order(order asc) {
     label,
     paragraphs,
     content[]{
-      _type, _key, text, title, style, listType, items, buttonLabel, buttonHref,
-      body[]{ _type, _key, text, listType, items },
+      _type, _key, text, title, style, listType, items, buttonLabel, buttonHref, alt, "image": asset->url,
+      body[]{ _type, _key, text, listType, items, alt, "image": asset->url },
     },
     buttonLabel,
     buttonHref,

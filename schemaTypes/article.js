@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { contentBlocks } from './service'
 
 // The same numbered-section "combo" shape used by project.js's storySections
 // — kept in sync deliberately so an article's accordion behaves and edits
@@ -119,8 +120,31 @@ export default defineType({
       description: 'Shown under "Article Overview" above the story sections and again under "Article Summary" at the bottom. Also used for search/SEO.',
     }),
     defineField({
+      name: 'metaTitle',
+      title: 'Google title (meta title)',
+      type: 'string',
+      description: 'The blue link title shown in Google results. Aim for 50–60 characters. Falls back to "<Title> | Latimer Studio".',
+      validation: (Rule) => Rule.max(70).warning('Google usually cuts titles off after ~60 characters.'),
+    }),
+    defineField({
+      name: 'metaDescription',
+      title: 'Google description (meta description)',
+      type: 'text',
+      rows: 3,
+      description: 'The snippet shown under the link in Google results. Aim for 140–160 characters. Falls back to the Overview.',
+      validation: (Rule) => Rule.max(170).warning('Google usually cuts descriptions off after ~160 characters.'),
+    }),
+    defineField({
+      name: 'content',
+      title: 'Content',
+      type: 'array',
+      description:
+        'Build the article from titles, paragraphs, paragraphs with a title at the start, title blocks (a title above multiple paragraphs/lists), bullet lists and numbered lists — same editor as the service pages. Takes priority over the old accordion below.',
+      of: contentBlocks,
+    }),
+    defineField({
       name: 'storyRatio',
-      title: 'Accordion image / text ratio',
+      title: 'Old accordion: image / text ratio',
       type: 'string',
       options: {
         list: [
@@ -133,7 +157,8 @@ export default defineType({
     }),
     defineField({
       name: 'storySections',
-      title: 'Story sections (accordion)',
+      title: 'Old story sections (accordion)',
+      description: 'Legacy layout. Only shown when "Content" above is empty.',
       type: 'array',
       of: [storySection],
     }),

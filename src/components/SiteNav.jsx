@@ -142,7 +142,7 @@ export default function SiteNav({ floating = false, onOpenChange, background }) 
       className={`fixed inset-x-0 top-0 flex items-center justify-between px-5 py-3 max-md:px-3 ${
         floating ? 'pointer-events-none z-[1100] justify-end' : 'z-50 text-ink'
       }`}
-      style={floating ? undefined : { background: background ?? "var(--color-bg) url('/concrete-texture.png') repeat fixed center top" }}
+      style={floating ? undefined : { background: background ?? "var(--texture-bg)" }}
     >
       {!floating && (
       <Link

@@ -103,8 +103,17 @@ const paragraphBlock = defineArrayMember({
   },
 })
 
+const imageBlock = defineArrayMember({
+  name: 'contentImage',
+  title: 'Image',
+  type: 'image',
+  options: { hotspot: true },
+  fields: [defineField({ name: 'alt', title: 'Alt text', type: 'string' })],
+  preview: { select: { media: 'asset', alt: 'alt' }, prepare: ({ media, alt }) => ({ title: alt || 'Image', subtitle: 'Image', media }) },
+})
+
 // Blocks usable inside a title block.
-const bodyBlocks = [paragraphBlock, listBlock]
+const bodyBlocks = [paragraphBlock, listBlock, imageBlock]
 
 export const contentBlocks = [
   defineArrayMember({
@@ -129,6 +138,7 @@ export const contentBlocks = [
     preview: { select: { title: 'title' }, prepare: ({ title }) => ({ title, subtitle: 'Paragraph with title' }) },
   }),
   listBlock,
+  imageBlock,
   defineArrayMember({
     name: 'titledSection',
     title: 'Title block (title above several paragraphs / lists)',

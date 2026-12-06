@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import CinemaPage from './pages/CinemaPage'
@@ -23,6 +23,22 @@ const StudioPage = lazy(() => import('./pages/StudioPage'))
 function MainSite() {
   const { siteSettings } = useSiteData()
   useOrganizationSchema(siteSettings?.contactLinks)
+
+  // Drive the body::before texture layer from Sanity settings.
+  const tex = siteSettings?.backgroundTexture
+  useEffect(() => {
+    const root = document.documentElement.style
+    const scale = (tex?.scale ?? 100) / 100
+    const opacity = (tex?.opacity ?? 100) / 100
+    if (tex?.url) {
+      root.setProperty('--texture-image', `url("${tex.url}")`)
+      root.setProperty('--texture-size', tex.width ? `${Math.round(tex.width * scale)}px auto` : 'auto')
+    } else {
+      root.removeProperty('--texture-image')
+      root.setProperty('--texture-size', `${Math.round(724 * scale)}px ${Math.round(961 * scale)}px`)
+    }
+    root.setProperty('--texture-opacity', String(opacity))
+  }, [tex])
 
   return (
     <>

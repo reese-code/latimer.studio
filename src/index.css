@@ -105,6 +105,19 @@
   text-transform: uppercase;
 }
 
+/* Single source of truth for the textured background. --texture-image /
+   --texture-size / --texture-opacity are set from Sanity site settings
+   (App.jsx); unset, they fall back to the original concrete texture. Opacity
+   is applied by veiling the texture with the base color, so it works as a
+   plain `background` on any container (nav, titles, footers, pages). */
+:root {
+  --texture-veil: color-mix(in srgb, var(--color-bg) calc((1 - var(--texture-opacity, 1)) * 100%), transparent);
+  --texture-bg:
+    linear-gradient(var(--texture-veil), var(--texture-veil)),
+    var(--texture-image, url('/concrete-texture.png')) repeat fixed center top / var(--texture-size, 724px 961px),
+    var(--color-bg);
+}
+
 @layer base {
   body {
     margin: 0;
@@ -112,11 +125,27 @@
     letter-spacing: 0.18px;
     color-scheme: light dark;
     color: var(--color-text);
-    background: var(--color-bg) url('/concrete-texture.png') repeat fixed center top;
+    background: var(--texture-bg);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Apple-style continuous corners ("squircle"). Instead of a circular arc that
+   meets the straight edge abruptly, the curve begins further in along each edge
+   and eases into the corner radius. Uses CSS corner-shape (Chromium 139+);
+   browsers without it keep the regular border-radius. Pills/circles
+   (rounded-full) are excluded so they stay perfectly round. Tune the feel with
+   --corner-smoothing: 1 = normal round, 2 = squircle, higher = squarer. */
+:root {
+  --corner-smoothing: 2;
+}
+@supports (corner-shape: squircle) {
+  [class*='rounded']:not([class*='rounded-full']):not([class*='rounded-[3px]']),
+  [style*='border-radius'] {
+    corner-shape: superellipse(var(--corner-smoothing));
   }
 }
 
@@ -125,55 +154,19 @@
    separate CSS properties (background-image vs background-color) and the
    color still shows through the texture's lighter/transparent pixels. */
 @utility bg-concrete {
-  background-image: url('/concrete-texture.png');
-  background-repeat: repeat;
-  background-attachment: fixed;
-  background-position: center top;
+  background: var(--texture-bg);
 }
 
-/* Concave "scooped" corner button — a quarter-circle notch cut inward at
-   each corner (the reverse of border-radius), built from four corner-only
-   radial-gradient masks. Not expressible as compositional utilities, so
-   it's registered as a real Tailwind utility via @utility. Hover fill is
-   handled by the caller (state-driven), not here. */
+/* Pill button — fully rounded ends, with a 1px border in --scoop-color
+   (defaults to cream). Previously a concave "scooped" corner button; the name
+   is kept so existing call sites don't change. Hover fill is handled by the
+   caller (state-driven), not here. */
 @utility btn-scoop {
-  --scoop: 8px;
   position: relative;
   border: 1px solid var(--scoop-color, var(--color-cream));
+  border-radius: 9999px;
   cursor: pointer;
-  -webkit-mask:
-    radial-gradient(circle var(--scoop) at 0 0, transparent 99%, #000 101%) top left / 51% 51% no-repeat,
-    radial-gradient(circle var(--scoop) at 100% 0, transparent 99%, #000 101%) top right / 51% 51% no-repeat,
-    radial-gradient(circle var(--scoop) at 0 100%, transparent 99%, #000 101%) bottom left / 51% 51% no-repeat,
-    radial-gradient(circle var(--scoop) at 100% 100%, transparent 99%, #000 101%) bottom right / 51% 51% no-repeat;
-  mask:
-    radial-gradient(circle var(--scoop) at 0 0, transparent 99%, #000 101%) top left / 51% 51% no-repeat,
-    radial-gradient(circle var(--scoop) at 100% 0, transparent 99%, #000 101%) top right / 51% 51% no-repeat,
-    radial-gradient(circle var(--scoop) at 0 100%, transparent 99%, #000 101%) bottom left / 51% 51% no-repeat,
-    radial-gradient(circle var(--scoop) at 100% 100%, transparent 99%, #000 101%) bottom right / 51% 51% no-repeat;
   transition: background 0.2s ease, color 0.2s ease;
-
-  /* The mask above clips the box's straight rectangular border along with
-     the fill, so the concave arc it cuts has no border tracing it — just a
-     bare edge. This pseudo draws a matching border-color ring hugging the
-     inside of each cut arc to close the gap. */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: var(--scoop-color, var(--color-cream));
-    -webkit-mask:
-      radial-gradient(circle var(--scoop) at 0 0, transparent calc(100% - 1.6px), #000 calc(100% - 1.6px) 100%, transparent calc(100% + 1px)) top left / 51% 51% no-repeat,
-      radial-gradient(circle var(--scoop) at 100% 0, transparent calc(100% - 1.6px), #000 calc(100% - 1.6px) 100%, transparent calc(100% + 1px)) top right / 51% 51% no-repeat,
-      radial-gradient(circle var(--scoop) at 0 100%, transparent calc(100% - 1.6px), #000 calc(100% - 1.6px) 100%, transparent calc(100% + 1px)) bottom left / 51% 51% no-repeat,
-      radial-gradient(circle var(--scoop) at 100% 100%, transparent calc(100% - 1.6px), #000 calc(100% - 1.6px) 100%, transparent calc(100% + 1px)) bottom right / 51% 51% no-repeat;
-    mask:
-      radial-gradient(circle var(--scoop) at 0 0, transparent calc(100% - 1.6px), #000 calc(100% - 1.6px) 100%, transparent calc(100% + 1px)) top left / 51% 51% no-repeat,
-      radial-gradient(circle var(--scoop) at 100% 0, transparent calc(100% - 1.6px), #000 calc(100% - 1.6px) 100%, transparent calc(100% + 1px)) top right / 51% 51% no-repeat,
-      radial-gradient(circle var(--scoop) at 0 100%, transparent calc(100% - 1.6px), #000 calc(100% - 1.6px) 100%, transparent calc(100% + 1px)) bottom left / 51% 51% no-repeat,
-      radial-gradient(circle var(--scoop) at 100% 100%, transparent calc(100% - 1.6px), #000 calc(100% - 1.6px) 100%, transparent calc(100% + 1px)) bottom right / 51% 51% no-repeat;
-  }
 }
 
 /* Services section big links: same size as the mobile menu links on mobile,

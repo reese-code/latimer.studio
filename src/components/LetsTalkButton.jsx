@@ -9,7 +9,7 @@ export default function LetsTalkButton({ label = 'Let\u2019s talk', to = '/conta
   return (
     <Tag
       {...tagProps}
-      className={`group relative inline-flex items-center justify-center rounded-lg px-8 py-3 text-body-caps no-underline ${inverted ? 'bg-white text-ink' : 'bg-ink text-white'} ${className}`}
+      className={`group relative inline-flex items-center justify-center rounded-full px-8 py-3 text-body-caps no-underline ${inverted ? 'bg-white text-ink' : 'bg-ink text-white'} ${className}`}
       {...props}
     >
       {/* Label — two stacked copies in a clipped line-height-tall box;

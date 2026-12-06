@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import SliderInput from './components/SliderInput'
 
 export default defineType({
   name: 'siteSettings',
@@ -14,6 +15,38 @@ export default defineType({
       of: [{ type: 'image', options: { hotspot: true } }],
       description:
         'Images that trail the cursor when hovering the homepage hero. Falls back to five placeholder colors when empty.',
+    }),
+    defineField({
+      name: 'backgroundTexture',
+      title: 'Background texture',
+      type: 'object',
+      description: 'Tiled texture behind the whole site. Leave the image empty to use the default concrete texture.',
+      options: { collapsible: true, collapsed: false },
+      fields: [
+        defineField({
+          name: 'image',
+          title: 'Texture image',
+          type: 'image',
+        }),
+        defineField({
+          name: 'scale',
+          title: 'Scale',
+          type: 'number',
+          description: 'Size of each tile relative to the image\'s original size. Default 100%.',
+          options: { min: 10, max: 300, step: 5, unit: '%', defaultValue: 100 },
+          components: { input: SliderInput },
+          validation: (r) => r.min(10).max(300),
+        }),
+        defineField({
+          name: 'opacity',
+          title: 'Opacity',
+          type: 'number',
+          description: 'How visible the texture is. Default 100%.',
+          options: { min: 0, max: 100, step: 1, unit: '%', defaultValue: 100 },
+          components: { input: SliderInput },
+          validation: (r) => r.min(0).max(100),
+        }),
+      ],
     }),
     defineField({
       name: 'footerTaglines',

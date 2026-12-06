@@ -9,6 +9,11 @@ import { optimizedImageUrl, srcSetFor } from '../lib/sanityImage'
 // always-visible meta row. The card itself navigates on click anywhere
 // except the caret and the "See Project" button, which stop propagation
 // so they can do their own thing (toggle / navigate) without double-firing.
+//
+// Corner radius is concentric with the "See Project" pill: the pill is 38px
+// tall (14px label + 2 x 12px padding) so its radius is 19px, and the card's
+// radius = pill radius + inset (12px mobile / 20px desktop) = 31px / 39px.
+// Bottom inset matches the side inset at each breakpoint.
 export default function ProjectCard({ project, className = '' }) {
   const navigate = useNavigate()
   const [metaOpen, setMetaOpen] = useState(false)
@@ -69,7 +74,7 @@ export default function ProjectCard({ project, className = '' }) {
       onKeyDown={(e) => {
         if (e.key === 'Enter') goToProject()
       }}
-      className={`group relative isolate block cursor-pointer overflow-hidden bg-ink [contain:paint] ${className}`}
+      className={`group relative isolate block cursor-pointer overflow-hidden rounded-[31px] bg-ink [contain:paint] md:rounded-[39px] ${className}`}
     >
       <img
         src={optimizedImageUrl(project.poster, { width: 1200 })}
@@ -88,7 +93,7 @@ export default function ProjectCard({ project, className = '' }) {
         {project.label}
       </h3>
 
-      <div className="absolute left-3 right-3 bottom-3 flex items-end justify-between gap-6 md:left-5 md:right-5">
+      <div className="absolute left-3 right-3 bottom-3 flex items-end justify-between gap-6 md:left-5 md:right-5 md:bottom-5">
         <div className="relative">
           <button
             type="button"

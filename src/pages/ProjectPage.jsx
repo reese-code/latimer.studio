@@ -635,7 +635,7 @@ function StackingTitles({ sections, index, comboOffsets, titleRefs, sectionRefs,
         style={{
           top: `calc(${STICKY_TOP} + ${expanded ? index * TITLE_STACK_GAP : 0}px)`,
           height: TITLE_STACK_GAP,
-          background: "var(--color-bg) url('/concrete-texture.png') repeat fixed center top",
+          background: "var(--texture-bg)",
         }}
         className="sticky z-10 flex w-full cursor-pointer items-center border-t-2 border-ink/60 px-0 hover:border-ink text-left font-embodiment transition-[top] duration-200"
       >

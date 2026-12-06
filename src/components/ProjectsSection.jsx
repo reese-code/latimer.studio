@@ -22,7 +22,7 @@ export default function ProjectsSection({ showHeading = true }) {
           <ProjectCard
             key={project.id}
             project={project}
-            className="aspect-square w-full rounded-2xl"
+            className="aspect-square w-full"
           />
         ))}
       </div>

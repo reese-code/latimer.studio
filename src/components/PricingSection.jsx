@@ -75,7 +75,14 @@ function Price({ value, total }) {
   if (t.total !== total) setT({ total, dir: total > t.total ? 'up' : 'down' })
   // Index from the right so a digit keeps its identity if the length changes.
   const chars = [...value].reverse()
-  return <span aria-label={value}>{chars.map((c, i) => <Digit key={i} char={c} dir={t.dir} />).reverse()}</span>
+  // The thousands digit (the one right after the comma) rolls the opposite way.
+  const thousands = chars.indexOf(',') + 1 || -1
+  const flip = (d) => (d === 'up' ? 'down' : 'up')
+  return (
+    <span aria-label={value}>
+      {chars.map((c, i) => <Digit key={i} char={c} dir={i === thousands ? flip(t.dir) : t.dir} />).reverse()}
+    </span>
+  )
 }
 
 // Switch background the plan picks in Sanity. White matches the card (#fff at 50%).

@@ -117,7 +117,7 @@ function StackingSections({ sections, index, titleRefs, sectionRefs, onSelect, g
         style={{
           top: `calc(${NAV_OFFSET} + ${index * TITLE_STACK_GAP}px)`,
           height: TITLE_STACK_GAP,
-          background: "var(--color-bg) url('/concrete-texture.png') repeat fixed center top",
+          background: "var(--texture-bg)",
         }}
         className={`sticky z-10 flex w-full cursor-pointer items-center px-0 text-left font-sans text-ink/60 transition-colors duration-200 hover:text-ink ${titleWidth} ${RULE_CLASS}`}
       >

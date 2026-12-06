@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { optimizedImageUrl } from '../lib/sanityImage'
 import LetsTalkButton from './LetsTalkButton'
 import { getLenis } from '../hooks/useLenis'
 
@@ -113,6 +114,8 @@ function Carousel({ slides }) {
 
 // Portable Text (paragraph + bold/italic + link marks) -> one <p> per block.
 const P = `text-body m-0 mb-4 text-left text-ink`
+// Article pages render tighter gaps between paragraphs and under titles.
+const CompactContext = createContext(false)
 
 function Spans({ block }) {
   const defs = block.markDefs || []
@@ -139,13 +142,15 @@ function Spans({ block }) {
 }
 
 function Paragraphs({ value, lead, plain }) {
+  const compact = useContext(CompactContext)
+  const gap = compact ? 'mb-2' : 'mb-4'
   return value?.map((block, i) =>
     plain ? (
       <h3 key={block._key || i} className={`text-h3 m-0 mb-4 text-left text-[24px] text-ink ${TEXT_W}`}>
         <Spans block={block} />
       </h3>
     ) : (
-    <p key={block._key || i} className={`${P} ${TEXT_W}`}>
+    <p key={block._key || i} className={`${P} ${TEXT_W} ${gap}`}>
       {i === 0 && lead && (
         <>
           <strong className="font-bold">{lead}</strong>{' '}
@@ -162,7 +167,8 @@ const TEXT_W = 'mx-auto max-w-[1000px]'
 // Adjacent block margins collapse (plain block layout), so the gap before a
 // title is exactly 60px and the gap after it exactly 40px on desktop.
 function Title({ children }) {
-  return <h3 className={`text-h3 m-0 mb-6 mt-[60px] text-left text-[24px] text-ink first:mt-0 md:mb-10 ${TEXT_W}`}>{children}</h3>
+  const compact = useContext(CompactContext)
+  return <h3 className={`text-h3 m-0 mt-[60px] text-left text-[24px] text-ink first:mt-0 ${compact ? 'mb-3 md:mb-4' : 'mb-6 md:mb-10'} ${TEXT_W}`}>{children}</h3>
 }
 
 // Accordion titles pin under the navbar and stay pinned until the end of
@@ -186,7 +192,7 @@ function StickyTitle({ index, first, expanded, onEnter, onLeave, onClick, childr
       style={{
         top: `calc(${NAV_OFFSET} + ${expanded ? index * TITLE_STACK_GAP : 0}px)`,
         height: TITLE_STACK_GAP,
-        background: "var(--color-bg) url('/concrete-texture.png') repeat fixed center top",
+        background: "var(--texture-bg)",
       }}
       className={`sticky z-10 mb-6 flex items-center border-t-2 transition-[top,color,border-color] duration-200 border-ink/60 cursor-pointer text-left font-sans text-ink/60 hover:border-ink hover:text-ink md:mb-10 ${TEXT_W} ${
         first ? '' : 'mt-[60px]'
@@ -231,7 +237,7 @@ const withButton = (b) => [
 const isAccordion = (b) => (b._type === 'heading' || b._type === 'titledSection') && b.style !== 'h3'
 
 // Accordion titles start a section; everything until the next one is its body.
-function Content({ blocks }) {
+export function Content({ blocks, compact = false }) {
   const [expanded, setExpanded] = useState(false)
   const closeTimer = useRef(null)
   const onEnter = () => {
@@ -250,18 +256,19 @@ function Content({ blocks }) {
     else (sections.length ? sections[sections.length - 1].body : lead).push(b)
   }
   return (
-    <>
+    <CompactContext.Provider value={compact}>
       {lead.map((c, i) => (
         // Only paragraphs ahead of any title are the 24px h3 intro; ones after a title are its body copy.
         <Block key={c._key} b={c} plain={!lead.slice(0, i).some((p) => p._type === 'heading' || p._type === 'titledSection')} />
       ))}
       <Stack sections={sections} first={!lead.length} expanded={expanded} onEnter={onEnter} onLeave={onLeave} />
-    </>
+    </CompactContext.Provider>
   )
 }
 
 // Renders service `content` blocks (see schemaTypes/service.js).
 function Block({ b, plain }) {
+  const compact = useContext(CompactContext)
   switch (b._type) {
     case 'heading':
       return <Title>{b.text}</Title>
@@ -269,10 +276,22 @@ function Block({ b, plain }) {
       return <Paragraphs value={b.text} plain={plain} />
     case 'titledParagraph':
       return <Paragraphs value={b.text} lead={b.title} />
+    case 'contentImage':
+      return b.image ? (
+        <figure className={`m-0 mb-4 ${TEXT_W}`}>
+          <img
+            src={optimizedImageUrl(b.image, { width: 2000 })}
+            alt={b.alt || ''}
+            loading="lazy"
+            draggable={false}
+            className="block h-auto w-full rounded-2xl"
+          />
+        </figure>
+      ) : null
     case 'list': {
       const Tag = b.listType === 'numbered' ? 'ol' : 'ul'
       return (
-        <Tag className={`text-body m-0 mb-4 pl-[1.3em] text-left text-ink ${TEXT_W} ${b.listType === 'numbered' ? 'list-decimal' : 'list-disc'}`}>
+        <Tag className={`text-body m-0 ${compact ? 'mb-2' : 'mb-4'} pl-[1.3em] text-left text-ink ${TEXT_W} ${b.listType === 'numbered' ? 'list-decimal' : 'list-disc'}`}>
           {b.items?.map((t, i) => (
             <li key={i} className={i ? 'mt-2' : undefined}>
               {t}

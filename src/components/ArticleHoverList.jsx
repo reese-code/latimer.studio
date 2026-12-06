@@ -2,6 +2,7 @@ import { useRef, useState, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { optimizedImageUrl } from '../lib/sanityImage'
+import { triggerImageExpandTransition } from '../lib/imageExpandTransition'
 
 // 4:3, desktop-image-sized — wider and taller than a portrait card, but
 // capped as a share of the viewport so it never overruns small screens.
@@ -212,8 +213,20 @@ export default function ArticleHoverList({ articles, heading }) {
   }, [isTouch, articles])
 
   const handleClick = useCallback((article) => {
-    navigate(`/info/${article.id}`)
-  }, [navigate])
+    const to = `/info/${article.id}`
+    const src = article.previewImage && optimizedImageUrl(article.previewImage, { width: 2200 })
+    if (!src) return navigate(to)
+    // Start from the hover preview box; on touch (no box) use a centered 4:3 card.
+    let rect = !isTouch && hoveredIndexRef.current !== null ? boxRef.current?.getBoundingClientRect() : null
+    if (!rect || !rect.width) {
+      const { w, h } = getPreviewSize()
+      const left = (window.innerWidth - w) / 2
+      const top = (window.innerHeight - h) / 2
+      rect = { left, top, width: w, height: h }
+    }
+    new Image().src = src
+    triggerImageExpandTransition(navigate, to, { src, rect, slug: article.id })
+  }, [navigate, isTouch])
 
   if (!articles?.length) return null
 
@@ -258,6 +271,7 @@ export default function ArticleHoverList({ articles, heading }) {
       {!isTouch && (
         <div
           ref={setBoxRef}
+          data-hover-preview
           style={{
             position: 'fixed',
             top: 0,
