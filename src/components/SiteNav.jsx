@@ -208,7 +208,7 @@ export default function SiteNav({ floating = false, onOpenChange, background, ov
       {!floating && (
         <>
           {/* Desktop links */}
-          <div className="hidden items-center gap-1 text-body-caps md:flex">
+          <div className="relative z-20 hidden items-center gap-1 text-body-caps md:flex">
             {DESKTOP_NAV_LINKS.map((link, i) => (
               <span key={link.label}>
                 <Link to={link.to} className="text-inherit no-underline hover:underline">
@@ -219,14 +219,14 @@ export default function SiteNav({ floating = false, onOpenChange, background, ov
             ))}
           </div>
 
-          <div className="hidden items-center gap-2 text-body-caps md:flex">
+          <div className="relative z-20 hidden items-center gap-2 text-body-caps md:flex">
             <span>Denver, CO {time}</span>
             <Link to={modeLink.to} className="text-inherit no-underline hover:underline">
               {modeLink.label}
             </Link>
           </div>
 
-          <LetsTalkButton className="max-md:hidden" />
+          <LetsTalkButton className="relative z-20 max-md:hidden" />
         </>
       )}
 
