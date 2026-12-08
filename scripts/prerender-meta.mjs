@@ -45,7 +45,7 @@ async function fetchDocs() {
       client.fetch(`*[_type == "service"]{ "slug": slug.current, "label": title, metaTitle, metaDescription }`),
       client.fetch(`*[_type == "project"]{ "slug": slug.current, "label": title, type, tagline, description }`),
       client.fetch(
-        `*[_type == "article" && !(_id match "article-mock-*")]{ "slug": slug.current, title, excerpt, subheading }`
+        `*[_type == "article" && !(_id match "article-mock-*")]{ "slug": slug.current, title, excerpt, subheading, metaTitle, metaDescription, "image": previewImage.asset->url }`
       ),
       client.fetch(`*[_type == "aboutPage"][0]{ metaTitle, metaDescription }`),
       client.fetch(`*[_type == "infoPage"][0]{ heading, subheading }`),
@@ -59,8 +59,9 @@ async function fetchDocs() {
 
 function withMeta(html, { title, description, route, ogType = 'website', image }) {
   const url = `${SITE_URL}${route}`
+  const imgUrl = image && (/^https?:/.test(image) ? image : `${SITE_URL}${image}`)
   const imageTags = image
-    ? `    <meta property="og:image" content="${SITE_URL}${image}" />\n    <meta name="twitter:image" content="${SITE_URL}${image}" />\n  </head>`
+    ? `    <meta property="og:image" content="${esc(imgUrl)}" />\n    <meta name="twitter:image" content="${esc(imgUrl)}" />\n  </head>`
     : '</head>'
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
@@ -142,9 +143,10 @@ const pages = [
   })),
   ...articles.filter(ok).map((a) => ({
     route: `/info/${a.slug}`,
-    title: `${a.title} | Latimer Studio`,
-    description: a.excerpt || a.subheading || DEFAULT_DESC,
+    title: a.metaTitle || `${a.title} | Latimer Studio`,
+    description: a.metaDescription || a.excerpt || a.subheading || DEFAULT_DESC,
     ogType: 'article',
+    image: a.image,
   })),
 ]
 

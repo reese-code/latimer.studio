@@ -50,7 +50,10 @@ function useDenverClock() {
 // `background` overrides the default textured bar background.
 // `floating` renders only the hamburger (no bar background, no desktop links)
 // at every breakpoint, for pages like Cinema that bring their own chrome.
-export default function SiteNav({ floating = false, onOpenChange, background }) {
+// `overHero` makes the bar transparent with white text over the element marked
+// `data-nav-hero`; once that element scrolls out from under the bar, the text
+// transitions to ink and the textured background wipes in top to bottom.
+export default function SiteNav({ floating = false, onOpenChange, background, overHero = false }) {
   const time = useDenverClock()
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -63,6 +66,24 @@ export default function SiteNav({ floating = false, onOpenChange, background }) 
   // `contentVisible` (= isOpen) drives the link fades.
   const [revealed, setRevealed] = useState(false)
   const contentVisible = isOpen
+  const [pastHero, setPastHero] = useState(false)
+
+  useEffect(() => {
+    if (!overHero) return
+    const update = () => {
+      const hero = document.querySelector('[data-nav-hero]')
+      const h = navRef.current?.offsetHeight || 0
+      setPastHero(hero ? hero.getBoundingClientRect().bottom <= h : true)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [overHero])
+  const light = overHero && !pastHero
 
   // Publish the bar height so the overlay can offset its content below it.
   useLayoutEffect(() => {
@@ -134,21 +155,51 @@ export default function SiteNav({ floating = false, onOpenChange, background }) 
   })
 
   // Hamburger bars and wordmark flip to white once the black overlay is behind them.
-  const barColor = isOpen || floating ? 'bg-white' : 'bg-ink'
+  const barColor = isOpen || floating || light ? 'bg-white' : 'bg-ink'
 
   return (
     <nav
       ref={navRef}
       className={`fixed inset-x-0 top-0 flex items-center justify-between px-5 py-3 max-md:px-3 ${
-        floating ? 'pointer-events-none z-[1100] justify-end' : 'z-50 text-ink'
+        floating ? 'pointer-events-none z-[1100] justify-end' : `z-50 transition-colors duration-300 ${light ? 'text-white' : 'text-ink'}`
       }`}
-      style={floating ? undefined : { background: background ?? "var(--texture-bg)" }}
+      style={floating || overHero ? undefined : { background: background ?? "var(--texture-bg)" }}
     >
+      {overHero && !floating && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+          style={{
+            background: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%)',
+            opacity: pastHero ? 0 : 1,
+          }}
+        />
+      )}
+      {overHero && !floating && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-0"
+          style={{
+            background: background ?? 'var(--texture-bg)',
+            // Soft-edged wipe: mask is 3x tall (opaque / fade / clear) and
+            // slides down to reveal the background from top to bottom.
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 33%, transparent 66%, transparent 100%)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 33%, transparent 66%, transparent 100%)',
+            WebkitMaskSize: '100% 300%',
+            maskSize: '100% 300%',
+            WebkitMaskRepeat: 'no-repeat',
+            maskRepeat: 'no-repeat',
+            WebkitMaskPosition: pastHero ? '0 0' : '0 100%',
+            maskPosition: pastHero ? '0 0' : '0 100%',
+            transition: 'mask-position 500ms ease, -webkit-mask-position 500ms ease',
+          }}
+        />
+      )}
       {!floating && (
       <Link
         to="/"
         onClick={goTo('/')}
-        className={`relative z-20 font-sans text-[16px] font-medium uppercase leading-none no-underline transition-colors duration-300 md:hidden ${isOpen ? 'text-white' : 'text-ink'}`}
+        className={`relative z-20 font-sans text-[16px] font-medium uppercase leading-none no-underline transition-colors duration-300 md:hidden ${isOpen || light ? 'text-white' : 'text-ink'}`}
       >
         Latimer Studio
       </Link>

@@ -5,7 +5,6 @@ import FilmFooter from '../components/FilmFooter'
 import AboutSection, { Content } from '../components/AboutSection'
 import PricingSection from '../components/PricingSection'
 import StoryAccordion from '../components/StoryAccordion'
-import ArticleHoverList from '../components/ArticleHoverList'
 import BackToInfoArrow, { ARTICLE_PAGE_ROOT_ID } from '../components/BackToInfoArrow'
 import { gsap } from 'gsap'
 import { isHeroTransitionPending, onHeroTransitionDone } from '../lib/imageExpandTransition'
@@ -13,10 +12,8 @@ import { getLenis } from '../hooks/useLenis'
 import { useDocumentHead } from '../hooks/useDocumentHead'
 import { optimizedImageUrl, srcSetFor } from '../lib/sanityImage'
 import { sanityClient } from '../lib/sanityClient'
-import { articleBySlugQuery, articlesQuery, homeQuery } from '../lib/queries'
+import { articleBySlugQuery, homeQuery } from '../lib/queries'
 import NotFoundPage from './NotFoundPage'
-
-const RELATED_COUNT = 5
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -44,7 +41,6 @@ function SectionLabel({ children }) {
 export default function ArticlePage() {
   const { slug } = useParams()
   const [article, setArticle] = useState(null)
-  const [allArticles, setAllArticles] = useState([])
   const [loading, setLoading] = useState(true)
   const [home, setHome] = useState(null)
   const heroRef = useRef(null)
@@ -67,13 +63,9 @@ export default function ArticlePage() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    Promise.all([
-      sanityClient.fetch(articleBySlugQuery, { slug }),
-      sanityClient.fetch(articlesQuery),
-    ]).then(([articleResult, articlesResult]) => {
+    sanityClient.fetch(articleBySlugQuery, { slug }).then((articleResult) => {
       if (cancelled) return
       setArticle(articleResult || null)
-      setAllArticles(articlesResult || [])
       setLoading(false)
     }, () => {
       if (!cancelled) setLoading(false)
@@ -164,7 +156,6 @@ export default function ArticlePage() {
     return <NotFoundPage />
   }
 
-  const related = allArticles.filter((a) => a.id !== article.id).slice(0, RELATED_COUNT)
   const overview = article.excerpt || article.subheading
 
   return (
@@ -217,6 +208,11 @@ export default function ArticlePage() {
         )}
       </section>
 
+      <section className="mx-auto w-full max-w-[120rem] px-3 md:px-5">
+        <SectionLabel>Article</SectionLabel>
+      </section>
+      <div className="h-10 md:h-16" />
+
       {article.content?.length > 0 ? (
         <section className="mx-auto w-full max-w-[120rem] px-3 pb-10 md:px-5 md:pb-20">
           <Content blocks={article.content} compact />
@@ -228,20 +224,6 @@ export default function ArticlePage() {
       )}
 
       <PricingSection />
-
-      <section className="mx-auto w-full max-w-[120rem] px-3 py-10 md:px-5 md:py-20">
-        <SectionLabel>Article Summary</SectionLabel>
-        {overview && (
-          <div className="mx-auto mt-10 max-w-[1000px] md:mt-16">
-            <h3 className="text-h3 m-0 text-ink">{overview}</h3>
-          </div>
-        )}
-        {related.length > 0 && (
-          <div className="mt-10 md:mt-16">
-            <ArticleHoverList articles={related} />
-          </div>
-        )}
-      </section>
 
       <AboutSection about={home?.about} />
       <SiteNav />

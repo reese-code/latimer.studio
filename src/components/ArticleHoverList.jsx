@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { optimizedImageUrl } from '../lib/sanityImage'
 import { triggerImageExpandTransition } from '../lib/imageExpandTransition'
@@ -212,7 +212,10 @@ export default function ArticleHoverList({ articles, heading }) {
     return () => io.disconnect()
   }, [isTouch, articles])
 
-  const handleClick = useCallback((article) => {
+  const handleClick = useCallback((e, article) => {
+    // Let new-tab / modified clicks use the real link.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return
+    e.preventDefault()
     const to = `/info/${article.id}`
     const src = article.previewImage && optimizedImageUrl(article.previewImage, { width: 2200 })
     if (!src) return navigate(to)
@@ -247,20 +250,21 @@ export default function ArticleHoverList({ articles, heading }) {
 
       <div className="flex flex-col">
         {articles.map((article, index) => (
-          <button
+          // Real <a href> so crawlers can discover every article.
+          <Link
             key={article.id}
+            to={`/info/${article.id}`}
             ref={(el) => (rowRefs.current[index] = el)}
             data-index={index}
-            type="button"
             onMouseEnter={isTouch ? undefined : () => showArticle(article, index)}
-            onClick={() => handleClick(article)}
-            className={`flex w-full cursor-pointer flex-row items-center justify-between gap-6 border-0 border-b-2 border-solid border-ink bg-transparent px-0 py-3 text-left text-ink transition-opacity duration-250 ${
+            onClick={(e) => handleClick(e, article)}
+            className={`flex w-full cursor-pointer flex-row items-center justify-between gap-6 border-0 border-b-2 border-solid border-ink bg-transparent px-0 py-3 text-left text-ink no-underline transition-opacity duration-250 ${
               activeRow === index ? 'opacity-100' : 'opacity-35'
             }`}
           >
             <h3 className="text-h3 m-0">{article.title}</h3>
             <span className="text-body shrink-0">{formatDate(article.date)}</span>
-          </button>
+          </Link>
         ))}
       </div>
 

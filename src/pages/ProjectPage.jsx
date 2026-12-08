@@ -4,7 +4,6 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import SiteNav from '../components/SiteNav'
 import FilmFooter from '../components/FilmFooter'
-import studioRoLogo from '../assets/Studio-ro.svg'
 import { getLenis } from '../hooks/useLenis'
 import { useSiteData } from '../hooks/useSiteData'
 import { optimizedImageUrl, srcSetFor } from '../lib/sanityImage'
@@ -13,10 +12,6 @@ import NotFoundPage from './NotFoundPage'
 import ProjectCard, { MetaField } from '../components/ProjectCard'
 
 gsap.registerPlugin(ScrollTrigger)
-
-const TITLE_LOGOS = {
-  studioro: studioRoLogo,
-}
 
 export default function ProjectPage() {
   const { id }      = useParams()
@@ -82,7 +77,7 @@ export default function ProjectPage() {
   return (
     <PageShell visible={visible}>
       <ProjectContent project={project} projects={projects} />
-      <SiteNav />
+      <SiteNav overHero />
     </PageShell>
   )
 }
@@ -106,7 +101,7 @@ function ProjectContent({ project, projects }) {
     <div className="relative z-5 bg-concrete">
       <CaseStudyHero project={project} />
 
-      <div className="px-3 pt-16 md:px-5">
+      <div className="mx-auto w-full max-w-[120rem] px-3 pt-16 md:px-5">
         <ProjectDescription project={project} />
         {project.storySections && (
           <ScrollStorySection sections={project.storySections} />
@@ -139,25 +134,23 @@ function MoreProjectsSection({ currentId, projects }) {
   })
 
   return (
-    <div className="w-full pt-30">
-      <div className="flex flex-row items-center justify-center gap-2 px-3 py-6 md:px-5">
-        <span className="text-[8px] text-maroon">★</span>
-        <h2 className="m-0 font-embodiment text-base font-normal tracking-[0.14em] text-[#4a4238]">
-          MORE PROJECTS
-        </h2>
-        <span className="text-[8px] text-maroon">★</span>
+    <section className="mx-auto w-full max-w-[120rem] px-3 py-10 md:px-5 md:py-20">
+      <div className="flex items-center gap-3 text-ink/60 md:gap-5">
+        <span className="h-0.5 w-8 bg-current md:w-15" />
+        <h2 className="text-body m-0 uppercase">More Projects</h2>
+        <span className="h-0.5 flex-1 bg-current" />
       </div>
 
-      <div className="flex flex-col md:flex-row">
+      <div className="mt-10 flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-5">
         {otherProjects.map((proj) => (
           <ProjectCard
             key={proj.id}
             project={proj}
-            className="h-[70vh] min-h-105 w-full md:h-[85vh] md:flex-1"
+            className="aspect-square w-full"
           />
         ))}
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -224,13 +217,9 @@ function CaseStudyHero({ project }) {
 
   return (
     <div
-      className="relative w-full overflow-hidden bg-ink"
-      // Nav bar + hero together fill exactly one viewport: push the hero
-      // down by the fixed nav's height and shrink it by the same amount.
-      style={{
-        marginTop: 'var(--navbar-height, 60px)',
-        height: 'calc(100vh - var(--navbar-height, 60px))',
-      }}
+      data-nav-hero
+      className="relative h-screen w-full overflow-hidden bg-ink"
+      // The nav is transparent over the hero, so the hero fills the viewport.
     >
       {project.heroVideo ? (
         <video
@@ -261,24 +250,10 @@ function CaseStudyHero({ project }) {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-[linear-gradient(to_bottom,rgba(0,0,0,0)_0%,rgba(0,0,0,0.75)_100%)]" />
 
       {/* Title + tagline */}
-      <div className="absolute top-8 left-3 right-3 md:left-5 md:right-5">
-        {TITLE_LOGOS[project.id] ? (
-          <>
-            {/* Logo art carries the visual title, so it doesn't produce a
-                real heading on its own — this hidden h1 gives the page an
-                actual (crawlable, screen-reader-visible) title. */}
-            <h1 className="sr-only">{project.label}</h1>
-            <img
-              src={TITLE_LOGOS[project.id]}
-              alt={project.label}
-              className="mb-2 block h-auto w-full md:max-w-144.5"
-            />
-          </>
-        ) : (
-          <h1 className="mb-2 font-3don text-[200px] leading-[0.9] font-light tracking-[-1px] text-cream">
-            {project.label.replace(' ', '-')}
-          </h1>
-        )}
+      <div className="absolute left-3 right-3 top-[calc(var(--navbar-height,60px)+2rem)] md:left-5 md:right-5">
+        <h1 className="mb-2 font-3don text-[80px] leading-[0.9] md:text-[200px] font-light tracking-[-1px] text-cream">
+          {project.label.replace(' ', '-')}
+        </h1>
         <h2 className="sr-only">
           {project.label} — {project.category || project.type} case study by Latimer Studio
           {project.industry ? `, a ${project.industry.toLowerCase()} brand` : ''}.
@@ -471,11 +446,16 @@ function ScrollStorySection({ sections }) {
 
   useLayoutEffect(() => {
     function alignStoryLayout() {
-      if (window.innerWidth < 768) return
-
       const titles = titleRefs.current
       const paras = paraRefs.current
       const media = imageRefs.current
+
+      // Mobile stacks naturally: drop any margins left over from a desktop pass.
+      if (window.innerWidth < 768) {
+        paras.forEach((el) => el && (el.style.marginTop = ''))
+        titles.forEach((el) => el && (el.style.marginTop = ''))
+        return
+      }
 
       const savedParaTransforms = paras.map((el) => el?.style.transform)
       const savedMediaTransforms = media.map((el) => el?.style.transform)
@@ -573,7 +553,7 @@ function ScrollStorySection({ sections }) {
   }
 
   return (
-    <div ref={containerRef} className="grid gap-x-10 md:grid-cols-2">
+    <div ref={containerRef} className="grid gap-x-5 md:grid-cols-2">
       {/* Pinned, stacking-title scroll story — the titles pin and stack the
           same way on every breakpoint. On mobile each title carries its own
           images inline (no separate scrolling column); on desktop the images
@@ -648,12 +628,12 @@ function StackingTitles({ sections, index, comboOffsets, titleRefs, sectionRefs,
       </button>
 
       {combos.map((combo, j) => (
-        <div key={j} className="pb-16">
+        <div key={j} className="pb-10 md:pb-16">
           {hasMedia(combo) && (
             <ComboMedia
               combo={combo}
               alt={section.title}
-              className="mt-6 mb-6 aspect-square w-full select-none rounded-3xl object-cover md:hidden"
+              className="mt-6 mb-5 aspect-square w-full select-none rounded-3xl object-cover md:hidden"
             />
           )}
 
@@ -687,16 +667,15 @@ function ProjectDescription({ project }) {
   const hasSkills = project.tools?.length || project.services?.length
 
   return (
-    <div className="pt-8 pb-30">
-      <div className="mb-6 flex flex-row items-center gap-2">
-        <span className="text-[8px] text-maroon">★</span>
-        <h2 className="m-0 font-embodiment text-base font-normal tracking-[0.14em] text-[#4a4238]">
-          MANDATE
-        </h2>
+    <div className="pt-8 pb-20">
+      <div className="mb-6 flex items-center gap-3 text-ink/60 md:gap-5">
+        <span className="h-0.5 w-8 bg-current md:w-15" />
+        <h2 className="text-body m-0 uppercase">Overview</h2>
+        <span className="h-0.5 flex-1 bg-current" />
       </div>
 
       <div className="flex flex-col gap-10 md:flex-row md:justify-between">
-        <div className="grid w-full grid-cols-1 gap-x-12 gap-y-6 md:w-1/2 md:grid-cols-2">
+        <div className="grid w-full grid-cols-1 gap-5 md:w-1/2 md:grid-cols-2">
           {paragraphs.map((paragraph, i) => (
             <p
               key={i}
@@ -745,11 +724,10 @@ function SkillList({ label, items }) {
 function ProjectTestimonial({ testimonial }) {
   return (
     <div className="pt-8 pb-30">
-      <div className="mb-6 flex flex-row items-center gap-2">
-        <span className="text-[8px] text-maroon">★</span>
-        <h2 className="m-0 font-embodiment text-base font-normal tracking-[0.14em] text-[#4a4238] uppercase">
-          {testimonial.name}
-        </h2>
+      <div className="mb-6 flex items-center gap-3 text-ink/60 md:gap-5">
+        <span className="h-0.5 w-8 bg-current md:w-15" />
+        <h2 className="text-body m-0 uppercase">{testimonial.name}</h2>
+        <span className="h-0.5 flex-1 bg-current" />
       </div>
 
       <p className="m-0 w-full font-embodiment text-[2rem] leading-[120%] tracking-[0.06em] text-[#4a4238] uppercase md:text-[3rem]">
