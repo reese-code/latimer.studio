@@ -6,7 +6,7 @@ const PROJECT_FIELDS = `
   "id": slug.current,
   title,
   "label": title,
-  number,
+  "number": select(orderRank < 10 => "0" + string(orderRank), string(orderRank)),
   year,
   type,
   industry,

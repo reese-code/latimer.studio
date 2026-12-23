@@ -21,17 +21,10 @@ export default defineType({
     }),
     defineField({
       name: 'orderRank',
-      title: 'Order',
-      type: 'number',
-      description: 'Lower numbers appear first in the gallery.',
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: 'number',
       title: 'Project number',
-      type: 'string',
-      description: 'Displayed as-is, e.g. "01"',
-      validation: (Rule) => Rule.required(),
+      type: 'number',
+      description: 'Sets the gallery order (lowest first) and the displayed project number, e.g. 1 shows as "01".',
+      validation: (Rule) => Rule.required().integer().min(1),
     }),
     defineField({ name: 'year', title: 'Year', type: 'string' }),
     defineField({ name: 'type', title: 'Type', type: 'string' }),
@@ -171,7 +164,7 @@ export default defineType({
     }),
   ],
   preview: {
-    select: { title: 'title', subtitle: 'number', media: 'poster' },
+    select: { title: 'title', subtitle: 'orderRank', media: 'poster' },
   },
   orderings: [
     {

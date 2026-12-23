@@ -24,8 +24,8 @@ const STAGGER_DURATION_MS = 220
 const CLOSE_CONTENT_MS = 140
 const CLOSE_BALL_MS = 260
 
-// Must match the Tailwind `md` breakpoint used in the classes below.
-const DESKTOP_BREAKPOINT = 768
+// Must match the `min-[913px]` and `max-[912px]` variants used in the classes below.
+const DESKTOP_BREAKPOINT = 913
 
 const clockFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/Denver',
@@ -160,7 +160,7 @@ export default function SiteNav({ floating = false, onOpenChange, background, ov
   return (
     <nav
       ref={navRef}
-      className={`fixed inset-x-0 top-0 flex items-center justify-between px-5 py-3 max-md:px-3 ${
+      className={`fixed inset-x-0 top-0 flex items-center justify-between px-5 py-3 max-[912px]:px-3 ${
         floating ? 'pointer-events-none z-[1100] justify-end' : `z-50 transition-colors duration-300 ${light ? 'text-white' : 'text-ink'}`
       }`}
       style={floating || overHero ? undefined : { background: background ?? "var(--texture-bg)" }}
@@ -199,7 +199,7 @@ export default function SiteNav({ floating = false, onOpenChange, background, ov
       <Link
         to="/"
         onClick={goTo('/')}
-        className={`relative z-20 font-sans text-[16px] font-medium uppercase leading-none no-underline transition-colors duration-300 md:hidden ${isOpen || light ? 'text-white' : 'text-ink'}`}
+        className={`relative z-20 font-sans text-[16px] font-medium uppercase leading-none no-underline transition-colors duration-300 min-[913px]:hidden ${isOpen || light ? 'text-white' : 'text-ink'}`}
       >
         Latimer Studio
       </Link>
@@ -208,25 +208,22 @@ export default function SiteNav({ floating = false, onOpenChange, background, ov
       {!floating && (
         <>
           {/* Desktop links */}
-          <div className="relative z-20 hidden items-center gap-1 text-body-caps md:flex">
-            {DESKTOP_NAV_LINKS.map((link, i) => (
-              <span key={link.label}>
-                <Link to={link.to} className="text-inherit no-underline hover:underline">
-                  {link.label}
-                </Link>
-                {i < DESKTOP_NAV_LINKS.length - 1 && ', '}
-              </span>
+          <div className="relative z-20 hidden items-center gap-3 text-body-caps min-[913px]:flex">
+            {DESKTOP_NAV_LINKS.map((link) => (
+              <Link key={link.label} to={link.to} className="text-inherit no-underline hover:underline">
+                {link.label}
+              </Link>
             ))}
           </div>
 
-          <div className="relative z-20 hidden items-center gap-2 text-body-caps md:flex">
+          <div className="absolute left-1/2 z-20 hidden -translate-x-1/2 items-center gap-3 whitespace-nowrap text-body-caps min-[913px]:flex">
             <span>Denver, CO {time}</span>
             <Link to={modeLink.to} className="text-inherit no-underline hover:underline">
               {modeLink.label}
             </Link>
           </div>
 
-          <LetsTalkButton className="relative z-20 max-md:hidden" />
+          <LetsTalkButton className="relative z-20 max-[912px]:hidden" />
         </>
       )}
 
@@ -236,7 +233,7 @@ export default function SiteNav({ floating = false, onOpenChange, background, ov
         onClick={toggleMenu}
         aria-label={isOpen ? 'Close menu' : 'Open menu'}
         aria-expanded={isOpen}
-        className={`pointer-events-auto relative z-20 flex h-6 w-7 flex-col items-center justify-center gap-[7px] ${floating ? '' : 'md:hidden'}`}
+        className={`pointer-events-auto relative z-20 flex h-6 w-7 flex-col items-center justify-center gap-[7px] ${floating ? '' : 'min-[913px]:hidden'}`}
       >
         <span
           className={`block h-[2px] w-full transition-all duration-300 ease-in-out ${barColor} ${
@@ -253,7 +250,7 @@ export default function SiteNav({ floating = false, onOpenChange, background, ov
       {/* Mobile overlay: full-viewport, revealed by an expanding circle that
           originates at the top-center (behind the bar). */}
       <div
-        className={`fixed inset-x-0 top-0 z-10 flex h-dvh flex-col overflow-y-auto bg-black text-white ${floating ? '' : 'md:hidden'}`}
+        className={`fixed inset-x-0 top-0 z-10 flex h-dvh flex-col overflow-y-auto bg-black text-white ${floating ? '' : 'min-[913px]:hidden'}`}
         style={{
           transform: revealed ? 'translateY(0)' : 'translateY(-100%)',
           clipPath: revealed ? 'circle(1600px at 50% -10%)' : 'circle(0px at 50% -10%)',
@@ -286,8 +283,7 @@ export default function SiteNav({ floating = false, onOpenChange, background, ov
 
           {/* Bottom block fades in last, after the final link. */}
           <div className="flex items-end justify-between gap-3" style={fadeIn(NAV_LINKS.length)}>
-            <LetsTalkButton inverted arrowAlways onClick={goTo('/contact')} tabIndex={isOpen ? 0 : -1} />
-            <div className="flex flex-col items-end whitespace-nowrap text-[16px] capitalize leading-tight">
+            <div className="ml-auto flex flex-col items-end whitespace-nowrap text-[16px] capitalize leading-tight">
               <span>Denver, CO {time}</span>
               <Link
                 to={modeLink.to}

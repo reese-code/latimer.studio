@@ -15,6 +15,25 @@ import { sanityClient } from '../lib/sanityClient'
 import { homeQuery } from '../lib/queries'
 import { optimizedImageUrl } from '../lib/sanityImage'
 
+// Hero logo that retries (with a cache-busting query) if the first request
+// fails, and loads eagerly at high priority.
+function HeroLogo({ src, className }) {
+  const [attempt, setAttempt] = useState(0)
+  return (
+    <img
+      src={attempt ? `${src}?r=${attempt}` : src}
+      alt=""
+      className={className}
+      loading="eager"
+      decoding="async"
+      fetchPriority="high"
+      onError={() => {
+        if (attempt < 3) setTimeout(() => setAttempt((a) => a + 1), 500 * (attempt + 1))
+      }}
+    />
+  )
+}
+
 const DEFAULT_HERO_TEXT =
   'Creating e-commerce design in Denver, Colorado that actually converts through data-driven decisions.'
 
@@ -83,7 +102,7 @@ export default function HomePage() {
         aspectRatios={hero?.imageRatios}
         className="hidden min-h-0 w-full max-w-[1400px] flex-1 flex-col items-center justify-center md:flex"
       >
-        <img src="/Latimer.svg" alt="" className="w-[min(62vw,1100px)] max-h-[32vh] object-contain" />
+        <HeroLogo src="/Latimer.svg" className="w-[min(62vw,1100px)] max-h-[32vh] object-contain" />
 
         <div className="flex flex-col items-center gap-6 py-6 text-center">
           <p className="text-body max-w-md text-ink">
@@ -92,7 +111,7 @@ export default function HomePage() {
           <LetsTalkButton />
         </div>
 
-        <img src="/Studio.svg" alt="" className="w-[min(48vw,860px)] max-h-[24vh] object-contain" />
+        <HeroLogo src="/Studio.svg" className="w-[min(48vw,860px)] max-h-[24vh] object-contain" />
       </CursorImageTrail>
 
       {/* Mobile — static (non-cursor-following) image card at the top filling
